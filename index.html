@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Quanto tempo eu giro? – Anime Combat</title>
-<meta name="claude:search" content="Calculadora para o jogo Anime Combat do Roblox focada em tempo. A pessoa escolhe o mapa (Dragon Ball, Naruto, One Piece, Demon Slayer, Bleach), digita o dinheiro e vê por quanto tempo consegue girar estrelas. Botões para VIP, Fast Open, conquista e estrelas por giro, e uma tabela de tempo por quantia de dinheiro. Visual escuro roxo com cor própria para cada mapa.">
+<meta name="claude:search" content="Calculadora para o jogo Anime Combat do Roblox focada em tempo. A pessoa escolhe o mapa (Dragon Ball, Naruto, One Piece, Demon Slayer, Bleach), digita os yen e vê por quanto tempo consegue girar estrelas. Botões para VIP, Fast Open, conquista e estrelas por giro, e uma tabela de tempo por quantia de dinheiro. Aba Pity mostra quantos yen custa chegar ao pity de 150 mil estrelas para o secreto em cada mapa, com e sem VIP. Visual escuro roxo com cor própria para cada mapa.">
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1edfb;--card:#fff;--ink:#241a3d;--mute:#6d6490;--line:#e0d7f3;--gold:#e8a200;--gold-ink:#3a2700;--bad:#c62f6f;--al:40%;
@@ -49,14 +49,30 @@ td:first-child button{font-weight:800}
 tr.cur td{background:color-mix(in srgb,var(--a) 14%,transparent)}
 td.t button{font-weight:800;color:var(--a)}
 button:focus-visible{outline:3px solid var(--bad);outline-offset:2px}
+.tabs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;margin-bottom:10px}
+.tabs button{flex:1;border:0;background:transparent;color:var(--mute);font:800 .85rem "Nunito",sans-serif;padding:9px;border-radius:9px}
+.tabs button[aria-selected="true"]{background:var(--gold);color:var(--gold-ink)}
+.tab{display:none}.tab.on{display:block}
+.pc{--pa:hsl(var(--h) 80% var(--al));border-left:5px solid var(--pa)}
+.pc h3{margin:0 0 8px;font-size:.95rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two div{background:var(--bg);border-radius:10px;padding:8px 10px}
+.two small{display:block;color:var(--mute);font-size:.72rem;font-weight:700}
+.two b{font-size:1.1rem}
+.two div:last-child b{color:var(--pa)}
 </style>
 </head>
 <body>
 <main id="app">
+<nav class="tabs" role="tablist">
+  <button role="tab" data-t="calc" aria-selected="true">Calculadora</button>
+  <button role="tab" data-t="pity" aria-selected="false">Pity secreto</button>
+</nav>
+<section class="tab on" id="calc">
 <div class="pills" id="pills" role="group" aria-label="Mapa"></div>
 
 <div class="card">
-  <div class="money"><label for="m">Meu dinheiro</label><input class="big" id="m" inputmode="text" autocomplete="off" placeholder="25k, 1.5M, 3B"></div>
+  <div class="money"><label for="m">Meus yen</label><input class="big" id="m" inputmode="text" autocomplete="off" placeholder="25k, 1.5M, 3B"></div>
   <div class="chips" id="chips"></div>
 </div>
 
@@ -66,7 +82,7 @@ button:focus-visible{outline:3px solid var(--bad);outline-offset:2px}
   <div class="opts">
     <button class="tg" id="vip" aria-pressed="false">VIP -25%</button>
     <button class="tg" id="fast" aria-pressed="false">Fast Open 2,5x</button>
-    <button class="tg" id="ach" aria-pressed="false">Conquista +25%</button>
+    <button class="tg" id="ach" aria-pressed="false">Conquista +50%</button>
     <div class="step"><span>Por giro</span>
       <button id="minus" aria-label="Menos uma estrela">−</button>
       <input id="n" type="number" min="1" inputmode="numeric" aria-label="Estrelas por giro">
@@ -75,6 +91,12 @@ button:focus-visible{outline:3px solid var(--bad);outline-offset:2px}
   </div>
   <p class="pg" id="pg"></p>
 </div>
+</section>
+
+<section class="tab" id="pity">
+  <div class="card"><b>Pity do secreto: 150k estrelas</b><p class="pg" id="pt"></p></div>
+  <div id="pl"></div>
+</section>
 
 </main>
 
@@ -104,10 +126,18 @@ function dur(s){
   return Math.floor(s/86400)+" d "+Math.floor((s%86400)/3600)+" h";
 }
 function N(){return Math.max(1,parseInt(S.n,10)||1)}
-function sec(){return BASE/((S.fast?2.5:1)*(S.ach?1.25:1))}
+function sec(){return BASE/((S.fast?2.5:1)*(S.ach?1.5:1))}
 function calcFor(have,m){
   var eff=m.p*(S.vip?0.75:1),stars=Math.floor(have/eff),spins=Math.ceil(stars/N());
   return {eff:eff,stars:stars,spins:spins,time:spins*sec(),left:have-stars*eff};
+}
+var PITY=150000;
+function renderPity(){
+  $("pt").textContent="Tempo para abrir 150k estrelas: "+dur(Math.ceil(PITY/N())*sec())+" ("+dur(sec())+" por giro, "+N()+" por giro). Muda com Fast Open, Conquista e estrelas por giro.";
+  $("pl").innerHTML=DEF.map(function(m,i){
+    var a=m.p*PITY;
+    return '<div class="card pc" style="--h:'+hue(i)+'"><h3>'+m.n+'</h3><div class="two"><div><small>Sem VIP</small><b>'+fmt(a)+' yen</b></div><div><small>Com VIP</small><b>'+fmt(a*0.75)+' yen</b></div></div></div>';
+  }).join("");
 }
 function pills(){
   $("pills").innerHTML=DEF.map(function(m,i){
@@ -118,12 +148,13 @@ function render(){
   if(S.sel>=DEF.length||S.sel<0)S.sel=0;
   var m=DEF[S.sel],have=parse(S.money),r=calcFor(have,m);
   $("app").style.setProperty("--h",hue(S.sel));
-  $("hero").innerHTML=!have?'<div class="lb">Você gira por</div><div class="time">—</div><div class="sub">Digite seu dinheiro para ver o tempo</div>':
+  $("hero").innerHTML=!have?'<div class="lb">Você gira por</div><div class="time">—</div><div class="sub">Digite seus yen para ver o tempo</div>':
     '<div class="lb">Você gira por</div><div class="time">'+dur(r.time)+'</div>'+
     '<div class="sub">'+r.stars+' estrelas · '+r.spins+' giros · sobra '+fmt(Math.floor(r.left))+'</div>'+
     '<div class="nx">Faltam <em>'+fmt(Math.ceil(r.eff-r.left))+'</em> para mais uma estrela</div>';
   $("pg").textContent=dur(sec())+" por giro · "+fmt(r.eff)+" por estrela em "+m.n+(N()>1&&r.stars%N()&&r.stars?" · último giro abre só "+(r.stars%N()):"");
   ["vip","fast","ach"].forEach(function(k){$(k).setAttribute("aria-pressed",!!S[k])});
+  renderPity();
 }
 function setMoney(v){$("m").value=v;S.money=v;save();render()}
 $("pills").addEventListener("click",function(e){
@@ -139,6 +170,13 @@ $("plus").addEventListener("click",function(){setN(N()+1)});
 $("m").value=S.money;$("m").addEventListener("input",function(){S.money=$("m").value;save();render()});
 ["1k","10k","100k","1M","100M","1B","1T"].forEach(function(v){
   var b=document.createElement("button");b.textContent=v;b.addEventListener("click",function(){setMoney(v)});$("chips").appendChild(b);
+});
+document.querySelectorAll(".tabs button").forEach(function(b){
+  b.addEventListener("click",function(){
+    document.querySelectorAll(".tabs button").forEach(function(x){x.setAttribute("aria-selected",x===b)});
+    document.querySelectorAll(".tab").forEach(function(s){s.classList.toggle("on",s.id===b.dataset.t)});
+    window.scrollTo(0,0);
+  });
 });
 pills();render();
 </script>
