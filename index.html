@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Quanto tempo eu giro? – Anime Combat</title>
-<meta name="claude:search" content="Calculadora para o jogo Anime Combat do Roblox focada em tempo. A pessoa escolhe o mapa (Dragon Ball, Naruto, One Piece, Demon Slayer, Bleach), digita os yen e vê por quanto tempo consegue girar estrelas. Botões para VIP, Fast Open, conquista e estrelas por giro, e uma tabela de tempo por quantia de dinheiro. Aba Pity mostra quantos yen custa chegar ao pity de 150 mil estrelas para o secreto em cada mapa, com e sem VIP. Visual escuro roxo com cor própria para cada mapa.">
+<meta name="claude:search" content="Calculadora para o jogo Anime Combat do Roblox focada em tempo. A pessoa escolhe o mapa (Dragon Ball, Naruto, One Piece, Demon Slayer, Bleach), digita os yen e vê por quanto tempo consegue girar estrelas, contando os yen que ganha matando boss ao mesmo tempo. Botões para VIP, Fast Open, conquista e estrelas por giro, Aba Pity mostra quantos yen custa chegar ao pity de 150 mil estrelas para o secreto em cada mapa, com e sem VIP. Aba Boss calcula quanto tempo farmando boss leva para juntar uma meta de yen e quantos yen se ganha em um tempo de farm. Visual escuro roxo com cor própria para cada mapa.">
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1edfb;--card:#fff;--ink:#241a3d;--mute:#6d6490;--line:#e0d7f3;--gold:#e8a200;--gold-ink:#3a2700;--bad:#c62f6f;--al:40%;
@@ -60,6 +60,15 @@ button:focus-visible{outline:3px solid var(--bad);outline-offset:2px}
 .two small{display:block;color:var(--mute);font-size:.72rem;font-weight:700}
 .two b{font-size:1.1rem}
 .two div:last-child b{color:var(--pa)}
+.bx h3{margin:0 0 10px;font-size:.95rem}
+.fl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fl label{display:block;font-size:.78rem;font-weight:800;color:var(--mute)}
+.fl input{width:100%;margin-top:4px;font:800 1.1rem "Nunito",sans-serif;color:var(--ink);background:transparent;border:0;border-bottom:3px solid var(--line);padding:3px 0;outline:0;min-width:0}
+.fl input:focus{border-color:var(--gold)}
+.fl .full{grid-column:1/3}
+.res{margin-top:12px;border:2px solid var(--gold);background:color-mix(in srgb,var(--gold) 10%,var(--card));border-radius:14px;padding:12px;text-align:center}
+.res .lb{font-size:.8rem;color:var(--mute);font-weight:700}
+.res .v{font-family:"Dela Gothic One",sans-serif;font-size:2rem;line-height:1.15;color:var(--gold);overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -67,6 +76,7 @@ button:focus-visible{outline:3px solid var(--bad);outline-offset:2px}
 <nav class="tabs" role="tablist">
   <button role="tab" data-t="calc" aria-selected="true">Calculadora</button>
   <button role="tab" data-t="pity" aria-selected="false">Pity secreto</button>
+  <button role="tab" data-t="boss" aria-selected="false">Boss</button>
 </nav>
 <section class="tab on" id="calc">
 <div class="pills" id="pills" role="group" aria-label="Mapa"></div>
@@ -89,13 +99,40 @@ button:focus-visible{outline:3px solid var(--bad);outline-offset:2px}
       <button id="plus" aria-label="Mais uma estrela">+</button>
     </div>
   </div>
-  <p class="pg" id="pg"></p>
+</div>
+<div class="card bx">
+  <h3>Matando boss enquanto gira</h3>
+  <div class="fl">
+    <div><label for="cd">Yen por boss</label><input id="cd" inputmode="text" autocomplete="off" placeholder="ex.: 5k"></div>
+    <div><label for="ct">Tempo por boss</label><input id="ct" inputmode="text" autocomplete="off" placeholder="ex.: 30s"></div>
+  </div>
 </div>
 </section>
 
 <section class="tab" id="pity">
-  <div class="card"><b>Pity do secreto: 150k estrelas</b><p class="pg" id="pt"></p></div>
+  <div class="card"><b>Pity do secreto: 150k estrelas</b></div>
   <div id="pl"></div>
+</section>
+
+<section class="tab" id="boss">
+  <div class="card bx">
+    <h3>Quanto tempo para juntar meus yen?</h3>
+    <div class="fl">
+      <div><label for="b1d">Yen por boss</label><input id="b1d" inputmode="text" autocomplete="off" placeholder="ex.: 5k"></div>
+      <div><label for="b1t">Tempo por boss</label><input id="b1t" inputmode="text" autocomplete="off" placeholder="ex.: 30s"></div>
+      <div class="full"><label for="b1m">Yen que quero juntar</label><input id="b1m" inputmode="text" autocomplete="off" placeholder="ex.: 5M"></div>
+    </div>
+    <div class="res"><div class="lb">Tempo farmando</div><div class="v" id="b1r">—</div></div>
+  </div>
+  <div class="card bx">
+    <h3>Quantos yen ganho no tempo que quero farmar?</h3>
+    <div class="fl">
+      <div><label for="b2d">Yen por boss</label><input id="b2d" inputmode="text" autocomplete="off" placeholder="ex.: 5k"></div>
+      <div><label for="b2t">Tempo por boss</label><input id="b2t" inputmode="text" autocomplete="off" placeholder="ex.: 30s"></div>
+      <div class="full"><label for="b2h">Tempo que quero farmar</label><input id="b2h" inputmode="text" autocomplete="off" placeholder="ex.: 1h, 30m"></div>
+    </div>
+    <div class="res"><div class="lb">Yen ganhos</div><div class="v" id="b2r">—</div></div>
+  </div>
 </section>
 
 </main>
@@ -127,13 +164,15 @@ function dur(s){
 }
 function N(){return Math.max(1,parseInt(S.n,10)||1)}
 function sec(){return BASE/((S.fast?2.5:1)*(S.ach?1.5:1))}
+function incRate(){var d=parse($("cd").value),t=ptime("ct",1);return d&&t?d/t:0}
 function calcFor(have,m){
-  var eff=m.p*(S.vip?0.75:1),stars=Math.floor(have/eff),spins=Math.ceil(stars/N());
-  return {eff:eff,stars:stars,spins:spins,time:spins*sec(),left:have-stars*eff};
+  var eff=m.p*(S.vip?0.75:1),n=N(),ir=incRate(),net=eff-ir*sec()/n;
+  if(ir>0&&net<=0)return {eff:eff,inf:true,ir:ir};
+  var stars=Math.floor(have/net),spins=Math.ceil(stars/n),time=spins*sec();
+  return {eff:eff,stars:stars,spins:spins,time:time,left:Math.max(0,have+ir*time-stars*eff),ir:ir,gain:ir*time};
 }
 var PITY=150000;
 function renderPity(){
-  $("pt").textContent="Tempo para abrir 150k estrelas: "+dur(Math.ceil(PITY/N())*sec())+" ("+dur(sec())+" por giro, "+N()+" por giro). Muda com Fast Open, Conquista e estrelas por giro.";
   $("pl").innerHTML=DEF.map(function(m,i){
     var a=m.p*PITY;
     return '<div class="card pc" style="--h:'+hue(i)+'"><h3>'+m.n+'</h3><div class="two"><div><small>Sem VIP</small><b>'+fmt(a)+' yen</b></div><div><small>Com VIP</small><b>'+fmt(a*0.75)+' yen</b></div></div></div>';
@@ -148,11 +187,11 @@ function render(){
   if(S.sel>=DEF.length||S.sel<0)S.sel=0;
   var m=DEF[S.sel],have=parse(S.money),r=calcFor(have,m);
   $("app").style.setProperty("--h",hue(S.sel));
-  $("hero").innerHTML=!have?'<div class="lb">Você gira por</div><div class="time">—</div><div class="sub">Digite seus yen para ver o tempo</div>':
+  $("hero").innerHTML=r.inf?'<div class="lb">Você gira por</div><div class="time">Sem parar</div><div class="sub">O boss rende mais yen do que você gasta girando</div>':
+    !have?'<div class="lb">Você gira por</div><div class="time">—</div><div class="sub">Digite seus yen para ver o tempo</div>':
     '<div class="lb">Você gira por</div><div class="time">'+dur(r.time)+'</div>'+
     '<div class="sub">'+r.stars+' estrelas · '+r.spins+' giros · sobra '+fmt(Math.floor(r.left))+'</div>'+
-    '<div class="nx">Faltam <em>'+fmt(Math.ceil(r.eff-r.left))+'</em> para mais uma estrela</div>';
-  $("pg").textContent=dur(sec())+" por giro · "+fmt(r.eff)+" por estrela em "+m.n+(N()>1&&r.stars%N()&&r.stars?" · último giro abre só "+(r.stars%N()):"");
+    (r.ir?'<div class="nx">Boss rende <b>'+fmt(Math.floor(r.gain))+'</b> yen nesse tempo</div>':'<div class="nx">Faltam <em>'+fmt(Math.ceil(r.eff-r.left))+'</em> para mais uma estrela</div>');
   ["vip","fast","ach"].forEach(function(k){$(k).setAttribute("aria-pressed",!!S[k])});
   renderPity();
 }
@@ -178,6 +217,23 @@ document.querySelectorAll(".tabs button").forEach(function(b){
     window.scrollTo(0,0);
   });
 });
+function ptime(id,def){
+  var t=String($(id).value).trim().toLowerCase().replace(/\s/g,"").replace(",",".");
+  var m=t.match(/^(\d+(?:\.\d+)?)(s|m|h|d)?$/);
+  if(!m)return 0;
+  return parseFloat(m[1])*({s:1,m:60,h:3600,d:86400}[m[2]]||def);
+}
+function boss(){
+  var d=parse($("b1d").value),t=ptime("b1t",1),meta=parse($("b1m").value);
+  $("b1r").textContent=(d&&t&&meta)?dur(Math.ceil(meta/d)*t):"—";
+  var d2=parse($("b2d").value),t2=ptime("b2t",1),h=ptime("b2h",60);
+  $("b2r").textContent=(d2&&t2&&h)?fmt(Math.floor(h/t2)*d2)+" yen":"—";
+}
+["b1d","b1t","b1m","b2d","b2t","b2h","cd","ct"].forEach(function(id){
+  try{var v=localStorage.getItem("ac-"+id);if(v!==null)$(id).value=v}catch(e){}
+  $(id).addEventListener("input",function(){try{localStorage.setItem("ac-"+id,$(id).value)}catch(e){}boss();render()});
+});
+boss();
 pills();render();
 </script>
 </body>
